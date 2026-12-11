@@ -177,8 +177,31 @@
     <div id="page-search" class="page active">
       <div class="empty-state" id="empty-state">
         <section class="ice-landing">
-          <h1>Recherche ICE Maroc</h1>
-          <p class="hero-lead">Retrouvez une entreprise marocaine par son nom ou son numéro ICE.</p>
+          <h1>Mes démarches au Maroc</h1>
+          <form action="/guide" method="get" class="directory-entry">
+            <label for="demarche">Quel document ou service cherchez-vous ?</label>
+            <div class="home-ice-row"><input type="search" id="demarche" name="q" placeholder="Carte nationale, passeport, CNSS…"/><button type="submit">Rechercher</button></div>
+            <a href="/guide">Annuaire des démarches et des sites officiels</a>
+          </form>
+          <section class="journeys" aria-labelledby="journey-title">
+            <h2 id="journey-title">Mon parcours</h2>
+            <details><summary>Je lance mon activité</summary><ul>
+              <li><input type="checkbox" aria-label="Statut étudié"/><a href="/guide/auto-entrepreneur-maroc">Étudier le statut d’auto-entrepreneur</a></li>
+              <li><input type="checkbox" aria-label="Option SARL étudiée"/><a href="/guide/creer-sarl-maroc">Comparer avec la création d’une SARL</a></li>
+              <li><input type="checkbox" aria-label="ICE vérifié"/><a href="/guide/obtenir-ice-maroc">Retrouver mon identifiant entreprise</a></li>
+              <li><input type="checkbox" aria-label="Facture préparée"/><a href="/generateur-facture">Préparer ma première facture</a></li>
+            </ul></details>
+            <details><summary>J’achète un véhicule d’occasion</summary><ul>
+              <li><input type="checkbox" aria-label="Cession consultée"/><a href="/guide/vente-vehicule-maroc">Comprendre la cession du véhicule</a></li>
+              <li><input type="checkbox" aria-label="Mutation consultée"/><a href="/guide/changement-proprietaire-vehicule-maroc">Préparer le changement de propriétaire</a></li>
+              <li><input type="checkbox" aria-label="Carte grise consultée"/><a href="/guide/carte-grise-maroc">Consulter les démarches de carte grise</a></li>
+            </ul></details>
+            <details><summary>Je prépare un voyage</summary><ul>
+              <li><input type="checkbox" aria-label="Passeport vérifié"/><a href="/guide/passeport-maroc">Vérifier mon passeport</a></li>
+              <li><input type="checkbox" aria-label="Visa consulté"/><a href="/guide?q=visa">Trouver le guide visa de ma destination</a></li>
+            </ul></details>
+          </section>
+          <h2 class="ice-heading">Recherche ICE Maroc</h2>
           <form class="home-ice-card" role="search" onsubmit="event.preventDefault();go()">
             <div class="mode-toggle home-mode-toggle" role="group" aria-label="Mode de recherche">
               <button type="button" class="mt-btn active" id="mt-nom" aria-pressed="true" onclick="setMode('nom')">Nom de société</button>

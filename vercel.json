@@ -6,6 +6,7 @@
     { "src": "ads.txt", "use": "@vercel/static" },
     { "src": "llms.txt", "use": "@vercel/static" },
     { "src": "app.js", "use": "@vercel/static" },
+    { "src": "dossier.js", "use": "@vercel/static" },
     { "src": "data.js", "use": "@vercel/static" },
     { "src": "scraped_data.js", "use": "@vercel/static" },
     { "src": "*.css", "use": "@vercel/static" },

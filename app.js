@@ -52,6 +52,14 @@ async function checkLiveSearch(){
 
 // Init
 document.addEventListener('DOMContentLoaded',async()=>{
+  document.querySelectorAll('.journeys li').forEach(row=>{
+    const checkbox=row.querySelector('input');
+    const key='icm:journey:'+row.querySelector('a').getAttribute('href');
+    try{checkbox.checked=localStorage.getItem(key)==='1';}catch{}
+    checkbox.addEventListener('change',()=>{
+      try{if(checkbox.checked)localStorage.setItem(key,'1');else localStorage.removeItem(key);}catch{}
+    });
+  });
   clearSearchCache();
   clearLegacySearchCache();
   document.getElementById('db-count').textContent=DB.length.toLocaleString('fr-FR');
@@ -870,6 +878,23 @@ function initResultDetailLinks(){
   const list=document.getElementById('res-list');
   if(!list)return;
   list.addEventListener('click',event=>{
+    const invoice=event.target.closest('[data-invoice-client]');
+    if(invoice){
+      const company=renderedResults.get(Number(invoice.dataset.invoiceClient));
+      if(!company)return;
+      const fields={'c-name':company.name,'c-addr':company.addr,'c-city':company.ville,'c-ice':company.ice,'c-tel':company.tel,'c-if':company.if_};
+      const replacing=Object.keys(fields).some(id=>{
+        const current=document.getElementById(id).value.trim();
+        return current && current!==String(fields[id]??'').trim();
+      });
+      if(replacing&&!window.confirm('Remplacer les coordonnées du client dans le document en cours ?'))return;
+      showPage('invoice');
+      for(const [id,value] of Object.entries(fields))sv(id,value??'');
+      updateInvoicePreview();
+      document.getElementById('c-name').focus();
+      toast('Coordonnées du client ajoutées au document');
+      return;
+    }
     const link=event.target.closest('[data-result-id]');
     if(!link||!list.contains(link))return;
     event.preventDefault();
@@ -951,6 +976,7 @@ function renderResults(res,q){
           ${c.cap ? `<div><strong style="color:var(--text-main); display:block; font-size:11px; text-transform:uppercase; letter-spacing:0.5px;">Capital</strong> <span style="font-size:15px">${c.cap}</span></div>` : ''}
           ${createdAt ? `<div><strong style="color:var(--text-main); display:block; font-size:11px; text-transform:uppercase; letter-spacing:0.5px;">Date Création</strong> <span style="font-size:15px">${createdAt}</span></div>` : ''}
         </div>
+        <button class="tb-btn" type="button" data-invoice-client="${Number(c.id)}">Préparer un devis ou une facture</button>
       </div>
     </div>`;
   }).join('');

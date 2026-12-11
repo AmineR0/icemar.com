@@ -1617,7 +1617,7 @@ const GUIDE_OFFICIAL_LINKS = {
 function renderOfficialLinksBlock(topic) {
   const links = GUIDE_OFFICIAL_LINKS[topic.slug] || [];
   if (!links.length) return '';
-  return `<section class="seo-panel official-links">
+  return `<section id="service-officiel" class="seo-panel official-links">
     <h2>Site officiel pour faire la demande</h2>
     <p>Utilisez uniquement les portails officiels ou les administrations compétentes pour remplir une demande, payer des frais ou prendre rendez-vous.</p>
     <div class="official-link-grid">
@@ -1729,14 +1729,25 @@ function guideSchema(topic, canonical, variant = 'guide') {
   return [base, faqSchema, breadcrumb];
 }
 
-function renderGuideLandingPage() {
-  const indexableTopics = GUIDE_TOPICS.filter(topic => ADSENSE_INDEXABLE_GUIDE_SLUGS.has(topic.slug));
-  const body = `<section class="seo-panel"><h2>Guides administratifs sélectionnés</h2><p>Cette sélection regroupe les démarches les plus utiles pour les visiteurs au Maroc. Chaque guide contient les documents à préparer, les étapes principales, les frais à vérifier et les liens officiels disponibles.</p><div class="seo-card-grid">${renderGuideCards(indexableTopics, { showRelated: false })}</div></section>
-    <section class="seo-panel"><h2>Comment utiliser ces guides</h2><p>Commencez par identifier votre démarche, lisez la liste des documents et ouvrez le portail officiel indiqué dans la page. Les informations sont fournies pour préparer le dossier plus facilement, mais les montants, formulaires et délais doivent toujours être confirmés auprès de l’administration ou du centre de dépôt concerné.</p><p>Pour éviter les allers-retours, préparez les originaux, les copies, les reçus et les justificatifs avant le rendez-vous ou le dépôt. Lorsque la démarche dépend de votre ville, de votre statut ou d’un cas particulier, vérifiez toujours les conditions locales avant de payer ou de transmettre un dossier.</p></section>`;
+function renderGuideLandingPage(query = '') {
+  const normalize = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const terms = normalize(query).split(/[^a-z0-9]+/).filter(word => word.length > 1 && !['de','du','la','le','les','des','une','un','mon','ma','au'].includes(word));
+  const aliases = {'cnie-maroc':'cin cni carte nationale identité renouvellement','permis-conduire-maroc':'permis conduire conduite'};
+  const matches = GUIDE_TOPICS.map(topic => {
+    const links = GUIDE_OFFICIAL_LINKS[topic.slug] || [];
+    const title = normalize([topic.title,topic.slug,aliases[topic.slug] || ''].join(' '));
+    const detail = normalize([topic.summary,...links.flat()].join(' '));
+    const scores = terms.map(term => title.includes(term) ? 3 : detail.includes(term) ? 1 : 0);
+    return {topic,links,score:scores.includes(0) ? 0 : scores.reduce((a,b)=>a+b,0)};
+  }).filter(item => !query || item.score).sort((a,b)=>b.score-a.score);
+  const body = `<section class="seo-panel"><form action="/guide" method="get" class="seo-search-form"><label for="service-q">Rechercher une démarche ou un organisme</label><input type="search" name="q" id="service-q" value="${escapeHtml(query)}" placeholder="Passeport, CNSS, carte grise…"/><button>Rechercher</button></form>
+    <h2>${query ? matches.length+' résultat(s)' : 'Toutes les démarches'}</h2>
+    ${matches.length ? '<div class="seo-card-grid">'+matches.map(({topic,links})=>`<article class="seo-card"><h3><a href="${guideTopicUrl(topic)}">${escapeHtml(topic.title)}</a></h3><p>${escapeHtml(topic.summary)}</p>${links.slice(0,1).map(([action,source,url])=>`<a href="${escapeHtml(url)}">${escapeHtml(action)} · ${escapeHtml(source)}</a>`).join('')}</article>`).join('')+'</div>' : '<p>Essayez le nom du document ou de l’organisme.</p><a href="/guide">Voir toutes les démarches</a>'}</section>`;
   return renderSeoLayout({
     title: 'Guide administratif Maroc - Entreprise, citoyen, véhicule et voyage | IceMorocco',
     description: 'Guide administratif Maroc par IceMorocco : démarches entreprise, citoyen, véhicules et voyage avec prix indicatifs, documents, étapes et FAQ.',
     canonical: `${SITE_URL}/guide`,
+    robots: query ? 'noindex,follow' : 'index,follow',
     h1: 'Guide administratif Maroc',
     lead: 'Un espace pratique pour préparer les démarches courantes au Maroc avec documents, prix indicatifs, délais et questions fréquentes.',
     body,
@@ -1770,7 +1781,7 @@ function renderGuideTopicPage(topic, variant = 'guide') {
   const shouldIndex = variant === 'guide' && ADSENSE_INDEXABLE_GUIDE_SLUGS.has(topic.slug);
   const variantLabel = variant === 'guide' ? topic.title : `${variant === 'faq' ? 'FAQ' : variant === 'prix' ? 'Prix' : 'Documents'} - ${topic.title}`;
   const priceBlock = `<section class="seo-panel"><h2>Prix et frais indicatifs</h2><p>${escapeHtml(topic.price)}</p><p>Les montants administratifs peuvent changer. Vérifiez toujours les informations auprès du service officiel ou du centre de dépôt avant paiement.</p></section>`;
-  const docsBlock = `<section class="seo-panel"><h2>Documents nécessaires</h2><ul class="seo-checklist">${topic.docs.map(doc => `<li>${escapeHtml(doc)}</li>`).join('')}</ul></section>`;
+  const docsBlock = `<section id="mon-dossier" class="seo-panel dossier" data-dossier="${escapeHtml(topic.slug)}"><h2>Mon dossier : ${escapeHtml(topic.title)}</h2><p>Cochez les pièces déjà préparées. Confirmez la liste auprès du service compétent avant le dépôt.</p><ul>${topic.docs.map(doc => `<li><label><input type="checkbox"> ${escapeHtml(doc)}</label></li>`).join('')}</ul><output aria-live="polite"></output> <button type="button" hidden>Imprimer la liste</button></section><script defer src="/dossier.js"></script>`;
   const stepsBlock = `<section class="seo-panel"><h2>Étapes de la démarche</h2><ol class="seo-steps">${topic.steps.map(step => `<li>${escapeHtml(step)}</li>`).join('')}</ol></section>`;
   const articleIntro = renderArticleIntro(topic);
   const beforeStartBlock = renderBeforeStartBlock(topic);
@@ -1784,7 +1795,7 @@ function renderGuideTopicPage(topic, variant = 'guide') {
   </section>`;
   const variantsBlock = `<section class="seo-panel"><h2>Pages liées</h2><div class="seo-links">${guideRelatedLinks(topic)}<a href="/guide/${topic.category}">${escapeHtml(GUIDE_CATEGORIES[topic.category].title)}</a></div></section>`;
   const bodyByVariant = {
-    guide: `${articleIntro}${officialLinksBlock}${beforeStartBlock}${richBlocks}${docsBlock}${priceBlock}${stepsBlock}${faqBlock}${variantsBlock}`,
+    guide: `<nav class="dossier-nav" aria-label="Accès rapide"><a href="#mon-dossier">Préparer mon dossier</a>${officialLinksBlock ? '<a href="#service-officiel">Accéder au site officiel</a>' : ''}</nav>${articleIntro}${officialLinksBlock}${docsBlock}${beforeStartBlock}${richBlocks}${priceBlock}${stepsBlock}${faqBlock}${variantsBlock}`,
     faq: articleIntro + officialLinksBlock + richBlocks + faqBlock + docsBlock + priceBlock + variantsBlock,
     prix: articleIntro + officialLinksBlock + richBlocks + priceBlock + docsBlock + stepsBlock + variantsBlock,
     documents: articleIntro + officialLinksBlock + richBlocks + docsBlock + stepsBlock + priceBlock + variantsBlock,
@@ -1870,7 +1881,7 @@ function renderToolAppPage(slug, page) {
     .replace(/<body class="[^"]*">/, `<body class="is-${escapeHtml(page.appHash)}-page">`)
     .replace('id="page-search" class="page active"', 'id="page-search" class="page"')
     .replace(`id="${pageId}" class="page"`, `id="${pageId}" class="page active"`)
-    .replace('<h1>Recherche ICE Maroc</h1>', '<div class="search-page-title">Recherche ICE Maroc</div>');
+    .replace('<h1>Mes démarches au Maroc</h1>', '<div class="search-page-title">Mes démarches au Maroc</div>');
   if (page.appTitlePattern) {
     html = html.replace(page.appTitlePattern, page.appTitleReplacement || `<h1>${escapeHtml(page.h1)}</h1>`);
   }
@@ -2301,7 +2312,7 @@ const requestHandler = async (req, res) => {
 
   if (pathname === '/guide' || pathname === '/guide/') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    return res.end(renderGuideLandingPage());
+    return res.end(renderGuideLandingPage((url.searchParams.get('q') || '').trim().slice(0,120)));
   }
 
   if (pathname.startsWith('/guide/')) {
