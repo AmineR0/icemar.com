@@ -20,7 +20,6 @@ const STATIC_DIR = __dirname;
 const SITE_URL = (process.env.SITE_URL || 'https://icemorocco.com').replace(/\/$/, '');
 const GOOGLE_SITE_VERIFICATION = '-DzBmmXyacpHImfKdEVQaXZphg_b5cbYlbIbLcOGrZQ';
 const ADSENSE_CLIENT = 'ca-pub-1097439023725884';
-const SEO_LASTMOD = '2026-07-07';
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36';
 const discoveredCompanies = new Map();
 const FAST_SOURCE_TIMEOUT = 1200;
@@ -35,16 +34,19 @@ function renderNewsShell({ title, description, canonical, h1, lead, body, schema
   const safeTitle = escapeHtml(title);
   const safeDescription = escapeHtml(description);
   const safeCanonical = escapeHtml(canonical);
+  const frenchUrl = escapeHtml(canonical.split('?')[0]);
+  const arabicUrl = `${frenchUrl}?lang=ar`;
   const schemaItems = Array.isArray(schema) ? schema : [schema];
   const jsonLd = JSON.stringify(schemaItems).replace(/</g, '\\u003c');
   return `<!doctype html>
 <html lang="${lang === 'ar' ? 'ar-MA' : 'fr-MA'}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>${safeTitle}</title><meta name="description" content="${safeDescription}"/><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1"/>
 <meta name="google-site-verification" content="${GOOGLE_SITE_VERIFICATION}"/><link rel="canonical" href="${safeCanonical}"/>
+<link rel="alternate" hreflang="fr-MA" href="${frenchUrl}"/><link rel="alternate" hreflang="ar-MA" href="${arabicUrl}"/>
 <meta property="og:type" content="${schemaItems.some(item => item['@type'] === 'NewsArticle') ? 'article' : 'website'}"/><meta property="og:locale" content="fr_MA"/><meta property="og:site_name" content="IceMorocco Actualités"/><meta property="og:title" content="${safeTitle}"/><meta property="og:description" content="${safeDescription}"/><meta property="og:url" content="${safeCanonical}"/><meta property="og:image" content="${SITE_URL}/logo.png"/>
 <link rel="icon" href="/favicon.ico" sizes="any"/><link rel="stylesheet" href="/style.css"/><script type="application/ld+json">${jsonLd}</script></head>
-<body class="news-body"><header class="news-header"><div class="news-header-inner"><a class="news-brand" href="/?lang=${lang}"><img src="/logo.png" alt="IceMorocco" width="254" height="47"/><span>${lang === 'ar' ? 'أخبار المغرب' : 'Actualités Maroc'}</span></a><nav class="news-nav">${lang === 'ar' ? `<a href="/?lang=ar">الرئيسية</a><a href="/actualites?lang=ar">كل الأخبار</a><a href="/actualites/maroc?lang=ar">المغرب</a><a href="/actualites/economie?lang=ar">اقتصاد</a><a href="/actualites/societe?lang=ar">مجتمع</a><a href="/actualites/sport?lang=ar">رياضة</a><a href="/actualites/monde?lang=ar">العالم</a><a class="news-company-link" href="/recherche-ice-maroc">بحث الشركات</a>` : `<a href="/">À la une</a>${Object.entries(NEWS_CATEGORIES).map(([slug, category]) => `<a href="${newsCategoryUrl(slug)}">${escapeHtml(category.label)}</a>`).join('')}<a class="news-company-link" href="/recherche-ice-maroc">Recherche entreprise</a>`}<a class="news-lang-switch" href="${lang === 'ar' ? canonical.split('?')[0] : `${canonical}${canonical.includes('?') ? '&' : '?'}lang=ar`}">${lang === 'ar' ? 'FR' : 'العربية'}</a></nav></div></header>
-<main class="news-main"><div class="news-breadcrumb"><a href="/?lang=${lang}">${lang === 'ar' ? 'أخبار المغرب' : 'Actualités Maroc'}</a> / ${escapeHtml(breadcrumb)}</div><header class="news-page-head"><p class="news-kicker">ICE MOROCCO · ${lang === 'ar' ? 'أخبار' : 'ACTUALITÉS'}</p><h1>${escapeHtml(h1)}</h1><p>${escapeHtml(lead)}</p></header>${body}</main>
+<body class="news-body"><header class="news-header"><div class="news-header-inner"><a class="news-brand" href="/actualites${lang === 'ar' ? '?lang=ar' : ''}"><img src="/logo.png" alt="IceMorocco" width="254" height="47"/><span>${lang === 'ar' ? 'أخبار المغرب' : 'Actualités Maroc'}</span></a><nav class="news-nav">${lang === 'ar' ? `<a href="/actualites?lang=ar">الرئيسية</a><a href="/actualites?lang=ar">كل الأخبار</a><a href="/actualites/maroc?lang=ar">المغرب</a><a href="/actualites/economie?lang=ar">اقتصاد</a><a href="/actualites/societe?lang=ar">مجتمع</a><a href="/actualites/sport?lang=ar">رياضة</a><a href="/actualites/monde?lang=ar">العالم</a><a class="news-company-link" href="/recherche-ice-maroc">بحث الشركات</a>` : `<a href="/actualites">À la une</a>${Object.entries(NEWS_CATEGORIES).map(([slug, category]) => `<a href="${newsCategoryUrl(slug)}">${escapeHtml(category.label)}</a>`).join('')}<a class="news-company-link" href="/recherche-ice-maroc">Recherche entreprise</a>`}<a class="news-lang-switch" href="${lang === 'ar' ? canonical.split('?')[0] : `${canonical}${canonical.includes('?') ? '&' : '?'}lang=ar`}">${lang === 'ar' ? 'FR' : 'العربية'}</a></nav></div></header>
+<main class="news-main"><div class="news-breadcrumb"><a href="/actualites${lang === 'ar' ? '?lang=ar' : ''}">${lang === 'ar' ? 'أخبار المغرب' : 'Actualités Maroc'}</a> / ${escapeHtml(breadcrumb)}</div><header class="news-page-head"><p class="news-kicker">ICE MOROCCO · ${lang === 'ar' ? 'أخبار' : 'ACTUALITÉS'}</p><h1>${escapeHtml(h1)}</h1><p>${escapeHtml(lead)}</p></header>${body}</main>
 <footer class="news-footer"><div><strong>IceMorocco Actualités</strong><span>${lang === 'ar' ? 'معلومات وأخبار عملية من المغرب.' : 'Information pratique et actualités du Maroc.'}</span></div><a href="/about">${lang === 'ar' ? 'من نحن' : 'À propos'}</a><a href="/contact">${lang === 'ar' ? 'اتصل بنا' : 'Contact'}</a><a href="/recherche-ice-maroc">${lang === 'ar' ? 'أداة الشركات' : 'Outil entreprises'}</a></footer></body></html>`;
 }
 
@@ -64,7 +66,7 @@ function renderNewsHome(lang = 'fr') {
   const title = lang === 'ar' ? featured.arTitle : featured.title;
   const excerpt = lang === 'ar' ? featured.arExcerpt : featured.excerpt;
   const body = `<section class="news-hero"><div class="news-hero-copy"><img class="news-hero-image" src="${featured.image}" alt="${escapeHtml(title)}"/><p class="news-card-meta">${escapeHtml(lang === 'ar' ? 'المغرب' : NEWS_CATEGORIES[featured.category].label)} · ${lang === 'ar' ? 'الرئيسية' : 'À la une'}</p><h2><a href="${newsArticleUrl(featured)}?lang=${lang}">${escapeHtml(title)}</a></h2><p>${escapeHtml(excerpt)}</p><a class="news-primary-btn" href="${newsArticleUrl(featured)}?lang=${lang}">${lang === 'ar' ? 'اقرأ المقال' : 'Lire l’article'}</a></div><div class="news-hero-note"><span>${lang === 'ar' ? 'صحافة مفيدة' : 'Le journal utile'}</span><strong>${lang === 'ar' ? 'أخبار المغرب بلغة واضحة وقريبة من القارئ.' : 'Les informations marocaines expliquées simplement.'}</strong><p>${lang === 'ar' ? 'أخبار المجتمع والاقتصاد والرياضة ومعلومات عملية تساعدك على الفهم والتصرف.' : 'Guides, économie, société et actualité sélectionnée pour vous aider à comprendre et agir.'}</p></div></section><section class="news-section"><div class="news-section-heading"><h2>${lang === 'ar' ? 'آخر الأخبار' : 'Dernières actualités'}</h2><a href="/actualites?lang=${lang}">${lang === 'ar' ? 'كل الأخبار' : 'Toutes les actualités'}</a></div><div class="news-grid">${NEWS_ARTICLES.slice(1).map(item => newsCard(item, lang)).join('')}</div></section><section class="news-section news-topics"><div class="news-section-heading"><h2>${lang === 'ar' ? 'تصفح حسب القسم' : 'Explorer par rubrique'}</h2></div><div class="news-category-grid">${Object.entries(NEWS_CATEGORIES).map(([slug, category]) => `<a href="${newsCategoryUrl(slug)}?lang=${lang}"><strong>${escapeHtml(lang === 'ar' ? ({maroc:'المغرب',economie:'اقتصاد',societe:'مجتمع',sport:'رياضة',monde:'العالم'})[slug] : category.label)}</strong><span>${escapeHtml(lang === 'ar' ? 'أخبار ومعلومات عملية تهم القارئ المغربي.' : category.description)}</span></a>`).join('')}</div></section>`;
-  return renderNewsShell({ title: lang === 'ar' ? 'أخبار المغرب - معلومات وأخبار عملية | IceMorocco' : 'Actualités Maroc - Information pratique et nouvelles du pays | IceMorocco', description: lang === 'ar' ? 'أخبار المغرب والاقتصاد والمجتمع والرياضة بلغة واضحة.' : 'IceMorocco Actualités : les nouvelles du Maroc, économie, société, sport et guides pratiques expliqués clairement.', canonical: `${SITE_URL}/?lang=${lang}`, h1: lang === 'ar' ? 'أخبار المغرب' : 'Actualités Maroc', lead: lang === 'ar' ? 'الأخبار والمعلومات العملية التي تهمك، بلغة واضحة.' : 'Les nouvelles et informations pratiques qui comptent, expliquées clairement.', body, lang, schema: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'IceMorocco Actualités', url: `${SITE_URL}/`, inLanguage: lang === 'ar' ? 'ar-MA' : 'fr-MA' }, { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Actualités Maroc', url: `${SITE_URL}/` }] });
+  return renderNewsShell({ title: lang === 'ar' ? 'أخبار المغرب - معلومات وأخبار عملية | IceMorocco' : 'Actualités Maroc - Information pratique et nouvelles du pays | IceMorocco', description: lang === 'ar' ? 'أخبار المغرب والاقتصاد والمجتمع والرياضة بلغة واضحة.' : 'IceMorocco Actualités : les nouvelles du Maroc, économie, société, sport et guides pratiques expliqués clairement.', canonical: `${SITE_URL}/actualites${lang === 'ar' ? '?lang=ar' : ''}`, h1: lang === 'ar' ? 'أخبار المغرب' : 'Actualités Maroc', lead: lang === 'ar' ? 'الأخبار والمعلومات العملية التي تهمك، بلغة واضحة.' : 'Les nouvelles et informations pratiques qui comptent, expliquées clairement.', body, lang, schema: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'IceMorocco Actualités', url: `${SITE_URL}/actualites`, inLanguage: lang === 'ar' ? 'ar-MA' : 'fr-MA' }, { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Actualités Maroc', url: `${SITE_URL}/actualites` }] });
 }
 
 function renderNewsListing(categorySlug = '', lang = 'fr') {
@@ -85,7 +87,7 @@ function renderNewsArticle(article, lang = 'fr') {
   const intro = lang === 'ar' ? article.arIntro : article.intro;
   const arabicSectionTexts = ['ابدأ بتحديد الجهة المختصة، ثم حضّر الوثائق المطلوبة في ملف واضح. احتفظ بالأصول منفصلة عن النسخ وتحقق من صلاحية كل وثيقة.', 'استعمل الموقع الرسمي للتأكد من الموعد والشروط وآخر التحديثات. احتفظ برسالة التأكيد أو رقم الطلب للرجوع إليه عند الحاجة.', 'قبل التوجه، راجع العنوان وساعات العمل ووسائل الأداء والوثائق المطلوبة. هذه الخطوات البسيطة تساعد على تفادي التنقلات غير الضرورية.'];
   const body = `<article class="news-article"><img class="news-article-image" src="${article.image}" alt="${escapeHtml(title)}"/><p class="news-article-meta">${escapeHtml(lang === 'ar' ? 'المغرب' : NEWS_CATEGORIES[article.category].label)} · ${lang === 'ar' ? 'نشر في' : 'Publié le'} ${escapeHtml(article.date)} · ${escapeHtml(article.readTime)} ${lang === 'ar' ? 'للقراءة' : 'de lecture'}</p><p class="news-article-intro">${escapeHtml(intro)}</p>${article.sections.map(([heading, text], index) => `<section><h2>${escapeHtml(lang === 'ar' ? heading.replace('Préparer son dossier','إعداد الملف').replace('Vérifier le rendez-vous','التحقق من الموعد').replace('Avant de partir','قبل التوجه') : heading)}</h2><p>${escapeHtml(lang === 'ar' ? arabicSectionTexts[index % arabicSectionTexts.length] : text)}</p></section>`).join('')}<aside class="news-source"><strong>${lang === 'ar' ? 'مصدر رسمي مفيد' : 'Source utile'}</strong><p>${lang === 'ar' ? 'للتحقق من الشروط وآخر المستجدات، يرجى زيارة الموقع الرسمي.' : 'Pour vérifier les conditions et les dernières mises à jour, consultez le site officiel.'}</p><a href="${escapeHtml(article.official)}" rel="noopener noreferrer" target="_blank">${lang === 'ar' ? 'فتح الموقع الرسمي ↗' : 'Ouvrir le site officiel ↗'}</a></aside></article>${related.length ? `<section class="news-section related-news"><div class="news-section-heading"><h2>${lang === 'ar' ? 'اقرأ أيضاً' : 'À lire aussi'}</h2></div><div class="news-grid">${related.map(item => newsCard(item, lang)).join('')}</div></section>` : ''}`;
-  return renderNewsShell({ title: `${title} | IceMorocco Actualités`, description: excerpt, canonical: `${canonical}?lang=${lang}`, h1: title, lead: excerpt, body, lang, breadcrumb: lang === 'ar' ? 'المغرب' : NEWS_CATEGORIES[article.category].label, schema: [newsSchemaArticle(article, canonical), { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Actualités Maroc', item: `${SITE_URL}/` }, { '@type': 'ListItem', position: 2, name: NEWS_CATEGORIES[article.category].label, item: `${SITE_URL}${newsCategoryUrl(article.category)}` }, { '@type': 'ListItem', position: 3, name: article.title, item: canonical }] }] });
+  return renderNewsShell({ title: `${title} | IceMorocco Actualités`, description: excerpt, canonical: `${canonical}${lang === 'ar' ? '?lang=ar' : ''}`, h1: title, lead: excerpt, body, lang, breadcrumb: lang === 'ar' ? 'المغرب' : NEWS_CATEGORIES[article.category].label, schema: [newsSchemaArticle(article, canonical), { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Actualités Maroc', item: `${SITE_URL}/actualites` }, { '@type': 'ListItem', position: 2, name: NEWS_CATEGORIES[article.category].label, item: `${SITE_URL}${newsCategoryUrl(article.category)}` }, { '@type': 'ListItem', position: 3, name: article.title, item: canonical }] }] });
 }
 
 // ─── MIME types ───────────────────────────────────────────────
@@ -554,85 +556,6 @@ function renderListingPage({ slug, title, h1, lead, description, companies, robo
   });
 }
 
-function renderIceSearchSeoPage() {
-  const canonical = `${SITE_URL}/recherche-ice-maroc`;
-  const body = `
-    <section class="seo-panel">
-      <h2>Recherche ICE Maroc par numéro ICE ou nom d’entreprise</h2>
-      <p>IceMorocco est conçu pour retrouver rapidement une entreprise marocaine à partir d’un numéro ICE, d’une raison sociale, d’une ville, d’un registre de commerce ou d’un mot-clé d’activité. L’objectif est simple : aider les entrepreneurs, comptables, freelances et services administratifs à vérifier une société avant une facture, un devis, un contrat ou un dossier fournisseur.</p>
-      <p>Le moteur de recherche est gratuit et orienté entreprise. Les informations affichées peuvent inclure l’ICE, le nom de société, la ville, la forme juridique, le RC, l’activité, l’adresse et la date de création lorsque ces données sont disponibles.</p>
-    </section>
-    <section class="seo-panel">
-      <h2>Comment faire une recherche ICE Maroc ?</h2>
-      <ol class="seo-steps">
-        <li>Saisissez le nom de la société, une marque, une ville ou un numéro ICE à 15 chiffres.</li>
-        <li>Choisissez le mode Nom ou ICE selon l’information que vous avez.</li>
-        <li>Consultez les résultats et ouvrez la fiche entreprise la plus proche.</li>
-        <li>Vérifiez l’ICE, le RC, la ville et la forme juridique avant d’utiliser les informations.</li>
-      </ol>
-    </section>
-    <section class="seo-panel">
-      <h2>Pourquoi vérifier l’ICE d’une entreprise ?</h2>
-      <p>La vérification ICE réduit les erreurs de facturation et permet d’identifier plus clairement un client, fournisseur ou partenaire. Avant d’émettre une facture, il est utile de contrôler la raison sociale, l’identifiant ICE, la ville, le registre de commerce et les informations disponibles sur la fiche entreprise.</p>
-    </section>
-    <section class="seo-panel">
-      <h2>Ce que peut afficher une fiche entreprise</h2>
-      <p>Selon les informations disponibles, une recherche peut aider à repérer la raison sociale, l’identifiant ICE, la ville, le registre de commerce, la forme juridique, l’activité, l’adresse ou la date de création. Ces éléments sont utiles pour comparer les données d’un client ou fournisseur avant de préparer un document commercial.</p>
-      <ul class="seo-checklist">
-        <li>Contrôler la cohérence entre le nom de société et le numéro ICE.</li>
-        <li>Comparer la ville, le RC et l’activité avec les documents reçus.</li>
-        <li>Éviter les erreurs de saisie avant facture, devis ou contrat.</li>
-        <li>Conserver une trace de la vérification effectuée.</li>
-      </ul>
-    </section>
-    <section class="seo-panel">
-      <h2>Liens utiles pour la recherche entreprise</h2>
-      <div class="seo-links">
-        <a href="/">Moteur de recherche ICE</a>
-        <a href="/verificateur-ice">Vérificateur ICE Maroc</a>
-        <a href="/generateur-facture">Générateur facture</a>
-        <a href="/cachet-entreprise">Cachet entreprise</a>
-        <a href="/chiffres-en-lettres">Chiffres en lettres</a>
-        <a href="/outils-societe">Outils société</a>
-      </div>
-    </section>
-    <section class="seo-panel">
-      <h2>Questions fréquentes Recherche ICE Maroc</h2>
-      <details open><summary>Peut-on rechercher une entreprise par numéro ICE ?</summary><p>Oui. Le mode ICE permet de saisir un identifiant à 15 chiffres pour retrouver une fiche lorsque l’information est disponible.</p></details>
-      <details><summary>Peut-on trouver un ICE avec le nom d’une société ?</summary><p>Oui. Saisissez la raison sociale ou une partie du nom. Les résultats peuvent afficher les sociétés correspondantes avec ICE, ville, RC et activité selon les données disponibles.</p></details>
-      <details><summary>IceMorocco est-il un site officiel ?</summary><p>Non. IceMorocco est un outil pratique indépendant. Les informations doivent être vérifiées auprès des organismes officiels avant un usage juridique, fiscal ou administratif.</p></details>
-      <details><summary>Pourquoi une société ne s’affiche pas ?</summary><p>Les données disponibles peuvent être incomplètes ou différentes selon la source. Essayez une orthographe plus courte, une ville, le RC ou une recherche par nom au lieu du numéro ICE.</p></details>
-    </section>`;
-  return renderSeoLayout({
-    title: 'Recherche ICE Maroc gratuite - Trouver une entreprise par ICE ou nom | IceMorocco',
-    description: 'Recherche ICE Maroc gratuite : trouvez une entreprise marocaine par numéro ICE, nom de société, ville, RC ou activité. Vérifiez une société avant facture ou devis.',
-    canonical,
-    h1: 'Recherche ICE Maroc',
-    lead: 'Trouvez et vérifiez une entreprise marocaine par numéro ICE, nom de société, ville, RC ou activité avec un moteur simple et gratuit.',
-    body,
-    schema: [
-      {
-        '@context': 'https://schema.org',
-        '@type': 'WebApplication',
-        name: 'Recherche ICE Maroc',
-        url: canonical,
-        description: 'Outil gratuit pour rechercher une entreprise marocaine par ICE ou nom de société.',
-        applicationCategory: 'BusinessApplication',
-        operatingSystem: 'Web',
-        isAccessibleForFree: true,
-      },
-      {
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        mainEntity: [
-          ['Peut-on rechercher une entreprise par numéro ICE ?', 'Oui. Le mode ICE permet de saisir un identifiant à 15 chiffres pour retrouver une fiche lorsque l’information est disponible.'],
-          ['Peut-on trouver un ICE avec le nom d’une société ?', 'Oui. Saisissez la raison sociale ou une partie du nom pour afficher les sociétés correspondantes selon les données disponibles.'],
-          ['IceMorocco est-il un site officiel ?', 'Non. IceMorocco est un outil pratique indépendant. Les informations doivent être vérifiées auprès des organismes officiels avant un usage juridique, fiscal ou administratif.'],
-        ].map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })),
-      },
-    ],
-  });
-}
 
 const STATIC_INFO_PAGES = {
   about: {
@@ -1977,29 +1900,28 @@ Sitemap: ${SITE_URL}/sitemap.xml
 `;
 }
 
-function sitemapEntry(loc, priority = '0.7') {
-  return `<url><loc>${escapeXml(loc)}</loc><lastmod>${SEO_LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>${priority}</priority></url>`;
+function sitemapEntry(loc) {
+  return `<url><loc>${escapeXml(loc)}</loc></url>`;
 }
 
 function renderSitemap() {
   const newsUrls = [
-    sitemapEntry(`${SITE_URL}/actualites`, '0.93'),
-    ...Object.keys(NEWS_CATEGORIES).map(slug => sitemapEntry(`${SITE_URL}${newsCategoryUrl(slug)}`, '0.82')),
-    ...NEWS_ARTICLES.map(article => sitemapEntry(`${SITE_URL}${newsArticleUrl(article)}`, '0.80')),
+    sitemapEntry(`${SITE_URL}/actualites`),
+    ...Object.keys(NEWS_CATEGORIES).map(slug => sitemapEntry(`${SITE_URL}${newsCategoryUrl(slug)}`)),
+    ...NEWS_ARTICLES.map(article => sitemapEntry(`${SITE_URL}${newsArticleUrl(article)}`)),
   ];
   const guideUrls = [
-    sitemapEntry(`${SITE_URL}/guide`, '0.92'),
+    sitemapEntry(`${SITE_URL}/guide`),
     ...GUIDE_TOPICS
       .filter(topic => ADSENSE_INDEXABLE_GUIDE_SLUGS.has(topic.slug))
-      .map(topic => sitemapEntry(`${SITE_URL}${guideTopicUrl(topic, 'guide')}`, '0.84')),
+      .map(topic => sitemapEntry(`${SITE_URL}${guideTopicUrl(topic, 'guide')}`)),
   ];
   const urls = [
-    sitemapEntry(`${SITE_URL}/`, '0.96'),
+    sitemapEntry(`${SITE_URL}/`),
     ...newsUrls,
-    sitemapEntry(`${SITE_URL}/recherche-ice-maroc`, '1.0'),
     ...guideUrls,
-    ...Object.keys(STATIC_INFO_PAGES).map(slug => sitemapEntry(`${SITE_URL}/${slug}`, '0.75')),
-    ...Object.keys(STATIC_TOOL_PAGES).map(slug => sitemapEntry(`${SITE_URL}/${slug}`, '0.86')),
+    ...Object.keys(STATIC_INFO_PAGES).map(slug => sitemapEntry(`${SITE_URL}/${slug}`)),
+    ...Object.keys(STATIC_TOOL_PAGES).map(slug => sitemapEntry(`${SITE_URL}/${slug}`)),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -2359,9 +2281,9 @@ const requestHandler = async (req, res) => {
 
   // ── Editorial news portal ──
   const newsLang = url.searchParams.get('lang') === 'ar' ? 'ar' : 'fr';
-  if (pathname === '/' || pathname === '/actualites' || pathname === '/actualites/') {
+  if (pathname === '/actualites' || pathname === '/actualites/') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    return res.end(pathname === '/' ? renderNewsHome(newsLang) : renderNewsListing('', newsLang));
+    return res.end(renderNewsHome(newsLang));
   }
 
   if (pathname.startsWith('/actualites/')) {
@@ -2432,9 +2354,9 @@ const requestHandler = async (req, res) => {
     return res.end(renderToolAppPage(infoPageSlug, STATIC_TOOL_PAGES[infoPageSlug]));
   }
 
-  if (pathname === '/recherche-ice-maroc') {
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    return res.end(renderIceSearchSeoPage());
+  if (['/recherche-ice-maroc', '/recherche-ice-maroc/', '/index.html'].includes(pathname)) {
+    res.writeHead(301, { Location: `/${url.search}` });
+    return res.end();
   }
 
   if (pathname === '/annuaire-entreprises-marocaines') {

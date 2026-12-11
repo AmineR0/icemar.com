@@ -201,8 +201,11 @@ function saveSearchState(q){
 function applySearchMode(m,{clear=true}={}){
   m=m==='ice'?'ice':'nom';
   searchMode=m;
-  document.getElementById('mt-nom').classList.toggle('active',m==='nom');
-  document.getElementById('mt-ice').classList.toggle('active',m==='ice');
+  for(const mode of ['nom','ice']){
+    const button=document.getElementById(`mt-${mode}`);
+    button.classList.toggle('active',m===mode);
+    button.setAttribute('aria-pressed',String(m===mode));
+  }
   const inp=document.getElementById('q');
   inp.placeholder=m==='ice'?'Saisir un ICE à 15 chiffres':'Nom de société ou marque';
   inp.inputMode=m==='ice'?'numeric':'text';

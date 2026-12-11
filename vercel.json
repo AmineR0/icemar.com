@@ -5,12 +5,19 @@
     { "src": "googleb10a982051ac7f8e.html", "use": "@vercel/static" },
     { "src": "ads.txt", "use": "@vercel/static" },
     { "src": "llms.txt", "use": "@vercel/static" },
-    { "src": "*.js", "use": "@vercel/static" },
+    { "src": "app.js", "use": "@vercel/static" },
+    { "src": "data.js", "use": "@vercel/static" },
+    { "src": "scraped_data.js", "use": "@vercel/static" },
     { "src": "*.css", "use": "@vercel/static" },
     { "src": "*.png", "use": "@vercel/static" },
     { "src": "*.ico", "use": "@vercel/static" }
   ],
+  "redirects": [
+    { "source": "/index.html", "destination": "/", "permanent": true }
+  ],
   "rewrites": [
+    { "source": "/actualites", "destination": "/server.js" },
+    { "source": "/actualites/(.*)", "destination": "/server.js" },
     { "source": "/api/(.*)", "destination": "/server.js" },
     { "source": "/robots.txt", "destination": "/server.js" },
     { "source": "/sitemap.xml", "destination": "/server.js" },
