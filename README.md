@@ -2,6 +2,8 @@
 
 Look up a Moroccan company by its name or ICE number (Identifiant Commun de l’Entreprise).
 
+[Open the live site](https://icemorocco.com/)
+
 ## Run locally
 
 With Node.js installed, run:
