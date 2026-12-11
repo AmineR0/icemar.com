@@ -1881,7 +1881,7 @@ function renderToolAppPage(slug, page) {
     .replace(/<body class="[^"]*">/, `<body class="is-${escapeHtml(page.appHash)}-page">`)
     .replace('id="page-search" class="page active"', 'id="page-search" class="page"')
     .replace(`id="${pageId}" class="page"`, `id="${pageId}" class="page active"`)
-    .replace('<h1>Mes démarches au Maroc</h1>', '<div class="search-page-title">Mes démarches au Maroc</div>');
+    .replace('<h1>Recherche ICE Maroc</h1>', '<div class="search-page-title">Recherche ICE Maroc</div>');
   if (page.appTitlePattern) {
     html = html.replace(page.appTitlePattern, page.appTitleReplacement || `<h1>${escapeHtml(page.h1)}</h1>`);
   }
